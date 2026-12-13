@@ -1,0 +1,125 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:EventStore.Avalonia.ViewModels"
+        x:Class="EventStore.Avalonia.GuestListWindow"
+        x:DataType="vm:GuestListViewModel"
+        Title="Список гостей"
+        Width="580" Height="720"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BgCanvasBrush}">
+
+    <Grid RowDefinitions="Auto, Auto, Auto, *, Auto" Margin="20">
+
+        <!-- Заголовок і лічильник -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+            <TextBlock Text="{Binding CurrentEvent.Name}" Classes="page-title"/>
+            <TextBlock Text="{Binding HeaderText}" Classes="page-subtitle"/>
+        </StackPanel>
+
+        <!-- Додавання гостя -->
+        <Grid Grid.Row="1" ColumnDefinitions="*, Auto" Margin="0,0,0,10">
+            <TextBox Grid.Column="0"
+                     Classes="app-input"
+                     Text="{Binding NewGuestName}"
+                     Watermark="Введіть ім'я та прізвище гостя..."
+                     Margin="0,0,10,0"/>
+
+            <Button Grid.Column="1"
+                    Classes="app-btn btn-primary"
+                    Command="{Binding AddGuestCommand}"
+                    Content="Додати гостя"/>
+        </Grid>
+
+        <!-- Блок приміток -->
+        <Border Grid.Row="2" Classes="app-card" CornerRadius="10" Padding="14" Margin="0,0,0,14">
+            <StackPanel Spacing="8">
+                <TextBlock Text="Примітка для гостя:" Classes="field-label" Margin="0"/>
+
+                <Grid ColumnDefinitions="*, *, Auto">
+                    <ComboBox Grid.Column="0"
+                              Classes="app-combo"
+                              ItemsSource="{Binding Guests}"
+                              SelectedItem="{Binding SelectedGuestForNote}"
+                              PlaceholderText="Оберіть гостя..."
+                              Height="36"
+                              Margin="0,0,8,0">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:GuestItemViewModel">
+                                <TextBlock Text="{Binding Model.Name}" VerticalAlignment="Center"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <TextBox Grid.Column="1"
+                             Classes="app-input"
+                             Text="{Binding CurrentGuestNoteInput}"
+                             Watermark="Алергії, побажання..."
+                             Height="36"
+                             Margin="0,0,8,0"/>
+
+                    <Button Grid.Column="2"
+                            Classes="app-btn btn-secondary"
+                            Command="{Binding SaveNoteCommand}"
+                            Content="Зберегти"
+                            Height="36"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Список гостей -->
+        <ScrollViewer Grid.Row="3">
+            <ItemsControl ItemsSource="{Binding Guests}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Classes="list-item-card" Margin="0,0,0,8">
+                            <Grid ColumnDefinitions="*, Auto, Auto" VerticalAlignment="Center">
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0" Spacing="2">
+                                    <TextBlock Text="{Binding Model.Name}"
+                                               FontSize="14"
+                                               FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{Binding Notes}"
+                                               FontSize="12"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               FontStyle="Italic"
+                                               TextWrapping="Wrap"/>
+                                </StackPanel>
+
+                                <Button Grid.Column="1"
+                                        Classes="app-btn btn-secondary"
+                                        Command="{Binding ToggleStatusCommand}"
+                                        Background="{Binding StatusBgColor}"
+                                        Margin="0,0,8,0"
+                                        Height="32"
+                                        MinWidth="95">
+                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                        <TextBlock Text="{Binding StatusIcon}" Foreground="{Binding StatusColor}" FontSize="12"/>
+                                        <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusColor}" FontWeight="SemiBold" FontSize="12"/>
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Grid.Column="2"
+                                        Classes="app-btn btn-danger"
+                                        MinWidth="32"
+                                        Width="32"
+                                        Height="32"
+                                        Padding="0"
+                                        Click="OnDeleteGuestClick"
+                                        Content="✕"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <!-- Повідомлення про статус -->
+        <TextBlock Grid.Row="4"
+                   Text="{Binding StatusMessage}"
+                   Foreground="#D97706"
+                   FontWeight="Medium"
+                   TextWrapping="Wrap"
+                   Margin="0,8,0,0"
+                   TextAlignment="Center"/>
+    </Grid>
+</Window>

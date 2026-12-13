@@ -1,0 +1,30 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="EventStore.Avalonia.ConfirmWindow"
+        Title="Підтвердження видалення"
+        Width="420" Height="190"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BgCanvasBrush}"
+        CanResize="False">
+
+    <Border Margin="16" Classes="app-card" Padding="20">
+        <Grid RowDefinitions="*, Auto">
+            <StackPanel Grid.Row="0" VerticalAlignment="Center" Spacing="8">
+                <TextBlock Text="⚠️ Підтвердження дії" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                <TextBlock x:Name="MessageText" Text="Ви дійсно хочете видалити цей елемент?" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,14,0,0">
+                <Button Content="Скасувати"
+                        Classes="app-btn btn-secondary"
+                        Height="36"
+                        Click="OnCancelClick"/>
+
+                <Button Content="Видалити"
+                        Classes="app-btn btn-danger"
+                        Height="36"
+                        Click="OnConfirmClick"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

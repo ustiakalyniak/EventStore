@@ -1,0 +1,191 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="EventStore.Avalonia.SeatingWindow"
+        x:Name="Root"
+        x:CompileBindings="False"
+        Title="Візуальна розсадка гостей"
+        Width="1060" Height="740"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BgCanvasBrush}">
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок -->
+        <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="0,0,0,16">
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="Візуальна розсадка гостей за столами" Classes="page-title"/>
+                <TextBlock Text="Розподіляйте гостей за столиками, додавайте особливі побажання (пари, дитячі крісла) та контролюйте місця" Classes="page-subtitle"/>
+            </StackPanel>
+
+            <Border Grid.Column="1" Classes="app-card" CornerRadius="10" Padding="14,8" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="16">
+                    <TextBlock Name="txtStatsSeated" Text="Розсаджено: 0" FontWeight="Bold" FontSize="13" Foreground="{StaticResource SuccessBrush}"/>
+                    <TextBlock Text="|" Foreground="#E5D3CF"/>
+                    <TextBlock Name="txtStatsUnseated" Text="Без столу: 0" FontWeight="SemiBold" FontSize="13" Foreground="#E65100"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Основна робоча зона -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.15*"/>
+                <ColumnDefinition Width="20"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- ЛІВА КОЛОНКА: Столи -->
+            <Border Grid.Column="0" Classes="app-card" Padding="18">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="Столи на події (Візуальна схема)" FontWeight="Bold" FontSize="16" Foreground="#5A2D2D" Margin="0,0,0,12"/>
+
+                    <StackPanel Grid.Row="1" Spacing="8" Margin="0,0,0,14">
+                        <Grid ColumnDefinitions="2*, 10, *, 10, Auto">
+                            <TextBox Grid.Column="0" Classes="app-input" Name="txtTableName" Watermark="Назва (напр. VIP-1, Дитячий столик)"/>
+                            <TextBox Grid.Column="2" Classes="app-input" Name="txtTableCapacity" Watermark="Місць"/>
+                            <Button Grid.Column="4" Classes="app-btn btn-primary" Content="+ Стіл" Click="OnAddTableClick" Height="38"/>
+                        </Grid>
+
+                        <Border Name="ErrorBanner" Background="{StaticResource BgDangerSoftBrush}" BorderBrush="#F5C6CB" BorderThickness="1" CornerRadius="8" Padding="10,8" IsVisible="False">
+                            <TextBlock Name="txtTableError" Foreground="#B71C1C" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        </Border>
+                    </StackPanel>
+
+                    <ScrollViewer Grid.Row="2">
+                        <ItemsControl Name="lstTables">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Padding="14" Margin="0,0,0,12" Background="#FCF6F6" CornerRadius="12" BorderBrush="#E5D3CF" BorderThickness="1">
+                                        <StackPanel Spacing="10">
+                                            <Grid ColumnDefinitions="Auto, *, Auto" VerticalAlignment="Center">
+                                                <Border Grid.Column="0" Width="46" Height="46" CornerRadius="23" Background="{StaticResource PrimaryBrush}" Margin="0,0,12,0">
+                                                    <TextBlock Text="🪑" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                                                    <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="15" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                                        <TextBlock FontSize="12" Foreground="#5A2D2D" FontWeight="SemiBold" Text="{Binding OccupancyText}"/>
+                                                        <Border Background="{Binding StatusBadgeBackground}" CornerRadius="6" Padding="6,2">
+                                                            <TextBlock Text="{Binding StatusBadgeText}" FontSize="11" FontWeight="Bold" Foreground="{Binding StatusBadgeForeground}"/>
+                                                        </Border>
+                                                    </StackPanel>
+                                                </StackPanel>
+
+                                                <Button Grid.Column="2" Name="btnDeleteTable" Classes="app-btn btn-danger" Height="32" MinWidth="90" Content="🗑 Видалити" FontSize="11"/>
+                                            </Grid>
+
+                                            <Border Background="{StaticResource BgSurfaceBrush}" CornerRadius="8" Padding="10" BorderBrush="#F0E4E1" BorderThickness="1">
+                                                <StackPanel Spacing="6">
+                                                    <TextBlock Text="Посаджені гості:" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}"/>
+                                                    <ItemsControl ItemsSource="{Binding SeatedGuests}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Border Background="{StaticResource BgCanvasBrush}" CornerRadius="6" Padding="8,5" Margin="0,2">
+                                                                    <Grid ColumnDefinitions="*, Auto">
+                                                                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                                            <TextBlock Text="👤" FontSize="12" VerticalAlignment="Center"/>
+                                                                            <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                                                                            <Border IsVisible="{Binding HasNotes}" Background="#FFF3E0" CornerRadius="4" Padding="6,1" VerticalAlignment="Center">
+                                                                                <TextBlock Text="{Binding Notes}" FontSize="11" Foreground="#E65100" FontWeight="SemiBold"/>
+                                                                            </Border>
+                                                                        </StackPanel>
+
+                                                                        <Button Grid.Column="1" Name="btnRemoveGuest" Classes="app-btn btn-danger" Height="28" MinWidth="74" Padding="8,2" Content="✕ Зняти" FontSize="11"/>
+                                                                    </Grid>
+                                                                </Border>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <!-- ПРАВА КОЛОНКА: Гості -->
+            <Border Grid.Column="2" Classes="app-card" Padding="18">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Margin="0,0,0,10">
+                        <TextBlock Text="Список гостей та особливі умови" FontWeight="Bold" FontSize="16" Foreground="#5A2D2D"/>
+                        <TextBlock Text="Оберіть стіл для гостя та за потреби додайте примітку розсадки" FontSize="12" Foreground="{StaticResource TextMutedBrush}"/>
+                    </StackPanel>
+
+                    <ListBox Grid.Row="1" Name="lstGuests" Background="#FCF6F6" CornerRadius="10" Padding="4">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Classes="list-item-card" Padding="12" Margin="4">
+                                    <StackPanel Spacing="8">
+                                        <Grid ColumnDefinitions="*, Auto" VerticalAlignment="Center">
+                                            <TextBlock Grid.Column="0" Text="{Binding Name}" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                                            <Border Grid.Column="1" Background="{Binding TableBadgeBackground}" CornerRadius="6" Padding="8,3" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding AssignedTableLabel}" FontSize="11" FontWeight="Bold" Foreground="{Binding TableBadgeForeground}"/>
+                                            </Border>
+                                        </Grid>
+
+                                        <Border IsVisible="{Binding HasNotes}" Background="#FFF8E1" BorderBrush="#FFE082" BorderThickness="1" CornerRadius="6" Padding="8,4">
+                                            <TextBlock Text="{Binding NotesDisplay}" FontSize="11" FontWeight="SemiBold" Foreground="#8D4004" TextWrapping="Wrap"/>
+                                        </Border>
+
+                                        <Grid ColumnDefinitions="Auto, *, Auto" VerticalAlignment="Center">
+                                            <TextBlock Grid.Column="0" Text="Стіл:" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,8,0"/>
+                                            <ComboBox Grid.Column="1" Classes="app-combo" Height="32" HorizontalAlignment="Stretch"
+                                                      PlaceholderText="Оберіть стіл..."
+                                                      ItemsSource="{Binding AvailableTables}"
+                                                      SelectedItem="{Binding SelectedTable, Mode=TwoWay}">
+                                                <ComboBox.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                                                    </DataTemplate>
+                                                </ComboBox.ItemTemplate>
+                                            </ComboBox>
+                                            <Button Grid.Column="2" Name="btnAssignGuest" Classes="app-btn btn-primary" Content="Посадити" Margin="8,0,0,0" Height="32" MinWidth="90" FontSize="12"/>
+                                        </Grid>
+
+                                        <WrapPanel Orientation="Horizontal">
+                                            <Button Content="💑 Пара" FontSize="10" Padding="6,2" Margin="0,0,4,4" Background="#F3E5F5" Foreground="#6A1B9A" CornerRadius="4" Cursor="Hand" Tag="💑 Пара"/>
+                                            <Button Content="⚡ Окремо" FontSize="10" Padding="6,2" Margin="0,0,4,4" Background="#FFEBEE" Foreground="#C62828" CornerRadius="4" Cursor="Hand" Tag="⚡ Окремо"/>
+                                            <Button Content="👶 Дитяче крісло" FontSize="10" Padding="6,2" Margin="0,0,4,4" Background="#E3F2FD" Foreground="#1565C0" CornerRadius="4" Cursor="Hand" Tag="👶 Дитяче крісло"/>
+                                            <Button Content="🧸 Дитячий столик" FontSize="10" Padding="6,2" Margin="0,0,4,4" Background="#E8F5E9" Foreground="#2E7D32" CornerRadius="4" Cursor="Hand" Tag="🧸 Дитячий столик"/>
+                                        </WrapPanel>
+
+                                        <Grid ColumnDefinitions="*, Auto" VerticalAlignment="Center">
+                                            <TextBox Grid.Column="0" Classes="app-input" Text="{Binding Notes, Mode=TwoWay}" Watermark="Примітка розсадки (напр. біля виходу, алергія)..." FontSize="12" Height="32"/>
+                                            <Button Grid.Column="1" Name="btnSaveNote" Classes="app-btn btn-secondary" Content="💾" Margin="6,0,0,0" Height="32" MinWidth="36" Width="36" Padding="0"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Нижня панель -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Закрити" Classes="app-btn btn-secondary" Click="OnCloseClick"/>
+        </StackPanel>
+    </Grid>
+</Window>

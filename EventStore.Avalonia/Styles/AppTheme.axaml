@@ -1,0 +1,260 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Styles.Resources>
+        <SolidColorBrush x:Key="BgCanvasBrush">#FAF7F5</SolidColorBrush>
+        <SolidColorBrush x:Key="BgSurfaceBrush">#FFFFFF</SolidColorBrush>
+        <SolidColorBrush x:Key="BgSubtleBrush">#F4EAE8</SolidColorBrush>
+        <SolidColorBrush x:Key="BgAccentSoftBrush">#FDF2F4</SolidColorBrush>
+        <SolidColorBrush x:Key="BgDangerSoftBrush">#FDF2F2</SolidColorBrush>
+        <SolidColorBrush x:Key="BgSuccessSoftBrush">#EDF7ED</SolidColorBrush>
+
+        <SolidColorBrush x:Key="PrimaryBrush">#6B3A3A</SolidColorBrush>
+        <SolidColorBrush x:Key="PrimaryHoverBrush">#562C2C</SolidColorBrush>
+        <SolidColorBrush x:Key="PrimaryPressedBrush">#432121</SolidColorBrush>
+
+        <SolidColorBrush x:Key="TextPrimaryBrush">#2D2424</SolidColorBrush>
+        <SolidColorBrush x:Key="TextSecondaryBrush">#6E5D5D</SolidColorBrush>
+        <SolidColorBrush x:Key="TextMutedBrush">#8C7A7A</SolidColorBrush>
+        <SolidColorBrush x:Key="BorderSubtleBrush">#EFE7E4</SolidColorBrush>
+        <SolidColorBrush x:Key="BorderAccentBrush">#F0D5DA</SolidColorBrush>
+        <SolidColorBrush x:Key="DangerBrush">#D32F2F</SolidColorBrush>
+        <SolidColorBrush x:Key="SuccessBrush">#2E7D32</SolidColorBrush>
+    </Styles.Resources>
+
+    <!-- ControlTemplate для кнопок -->
+    <Style Selector="Button.app-btn">
+        <Setter Property="Height" Value="40"/>
+        <Setter Property="MinWidth" Value="110"/>
+        <Setter Property="Padding" Value="14,0"/>
+        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border x:Name="PART_Border"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}">
+                    <ContentPresenter x:Name="PART_ContentPresenter"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                      RecognizesAccessKey="True"/>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <Style Selector="Button.btn-primary">
+        <Setter Property="Background" Value="{StaticResource PrimaryBrush}"/>
+        <Setter Property="Foreground" Value="#FFFFFF"/>
+        <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+    <Style Selector="Button.btn-primary:pointerover /template/ Border#PART_Border">
+        <Setter Property="Background" Value="{StaticResource PrimaryHoverBrush}"/>
+    </Style>
+    <Style Selector="Button.btn-primary:pressed /template/ Border#PART_Border">
+        <Setter Property="Background" Value="{StaticResource PrimaryPressedBrush}"/>
+    </Style>
+    <Style Selector="Button.btn-primary:disabled /template/ Border#PART_Border">
+        <Setter Property="Opacity" Value="0.45"/>
+    </Style>
+
+    <Style Selector="Button.btn-secondary">
+        <Setter Property="Background" Value="{StaticResource BgAccentSoftBrush}"/>
+        <Setter Property="Foreground" Value="#5A2D2D"/>
+        <Setter Property="BorderBrush" Value="{StaticResource BorderAccentBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+    <Style Selector="Button.btn-secondary:pointerover /template/ Border#PART_Border">
+        <Setter Property="Background" Value="{StaticResource BgSubtleBrush}"/>
+    </Style>
+    <Style Selector="Button.btn-secondary:pressed /template/ Border#PART_Border">
+        <Setter Property="Background" Value="#EBD8D4"/>
+    </Style>
+    <Style Selector="Button.btn-secondary:disabled /template/ Border#PART_Border">
+        <Setter Property="Opacity" Value="0.45"/>
+    </Style>
+
+    <Style Selector="Button.btn-success">
+        <Setter Property="Background" Value="{StaticResource BgSuccessSoftBrush}"/>
+        <Setter Property="Foreground" Value="{StaticResource SuccessBrush}"/>
+        <Setter Property="BorderBrush" Value="#C8E6C9"/>
+        <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+    <Style Selector="Button.btn-success:pointerover /template/ Border#PART_Border">
+        <Setter Property="Background" Value="#DDF0DD"/>
+    </Style>
+    <Style Selector="Button.btn-success:pressed /template/ Border#PART_Border">
+        <Setter Property="Background" Value="#C8E6C9"/>
+    </Style>
+
+    <Style Selector="Button.btn-danger">
+        <Setter Property="Background" Value="{StaticResource BgDangerSoftBrush}"/>
+        <Setter Property="Foreground" Value="{StaticResource DangerBrush}"/>
+        <Setter Property="BorderBrush" Value="#F8D7DA"/>
+        <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+    <Style Selector="Button.btn-danger:pointerover /template/ Border#PART_Border">
+        <Setter Property="Background" Value="#FCE4E4"/>
+    </Style>
+    <Style Selector="Button.btn-danger:pressed /template/ Border#PART_Border">
+        <Setter Property="Background" Value="#F8D7DA"/>
+    </Style>
+    <Style Selector="Button.btn-danger:disabled /template/ Border#PART_Border">
+        <Setter Property="Opacity" Value="0.45"/>
+    </Style>
+
+    <!-- ControlTemplate і тригери для TextBox -->
+    <Style Selector="TextBox.app-input">
+        <Setter Property="Height" Value="38"/>
+        <Setter Property="Padding" Value="12,8"/>
+        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Background" Value="{StaticResource BgSurfaceBrush}"/>
+        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+        <Setter Property="BorderBrush" Value="#E5D8D5"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border x:Name="PART_Border"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}">
+                    <ScrollViewer HorizontalScrollBarVisibility="Hidden"
+                                  VerticalScrollBarVisibility="Disabled">
+                        <TextPresenter x:Name="PART_TextPresenter"
+                                       Text="{TemplateBinding Text}"
+                                       CaretBrush="{TemplateBinding CaretBrush}"
+                                       SelectionBrush="{TemplateBinding SelectionBrush}"
+                                       SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+                                       PasswordChar="{TemplateBinding PasswordChar}"
+                                       RevealPassword="{TemplateBinding RevealPassword}"
+                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                    </ScrollViewer>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="TextBox.app-input:pointerover /template/ Border#PART_Border">
+        <Setter Property="BorderBrush" Value="#CBB4AF"/>
+    </Style>
+    <Style Selector="TextBox.app-input:focus /template/ Border#PART_Border">
+        <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}"/>
+        <Setter Property="BorderThickness" Value="1.5"/>
+    </Style>
+
+    <!-- ControlTemplate і тригери для ComboBox -->
+    <Style Selector="ComboBox.app-combo">
+        <Setter Property="Height" Value="38"/>
+        <Setter Property="MinWidth" Value="140"/>
+        <Setter Property="Padding" Value="12,0"/>
+        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Background" Value="{StaticResource BgSurfaceBrush}"/>
+        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+        <Setter Property="BorderBrush" Value="#E5D8D5"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border x:Name="PART_Border"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <ContentPresenter Grid.Column="0"
+                                          Content="{TemplateBinding SelectionBoxItem}"
+                                          ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                          VerticalAlignment="Center"
+                                          HorizontalAlignment="Left"/>
+                        <Path Grid.Column="1"
+                              Data="M 0 0 L 4 4 L 8 0 Z"
+                              Fill="{StaticResource TextSecondaryBrush}"
+                              VerticalAlignment="Center"
+                              Margin="8,0,0,0"/>
+                        <Popup Name="PART_Popup"
+                               IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
+                               PlacementTarget="{Binding ElementName=PART_Border}">
+                            <Border Background="{StaticResource BgSurfaceBrush}"
+                                    BorderBrush="#E5D8D5"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Padding="4"
+                                    MinWidth="150">
+                                <ScrollViewer MaxHeight="220">
+                                    <ItemsPresenter Name="PART_ItemsPresenter"
+                                                    ItemsPanel="{TemplateBinding ItemsPanel}"/>
+                                </ScrollViewer>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="ComboBox.app-combo:pointerover /template/ Border#PART_Border">
+        <Setter Property="BorderBrush" Value="#CBB4AF"/>
+    </Style>
+    <Style Selector="ComboBox.app-combo:focus /template/ Border#PART_Border">
+        <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}"/>
+        <Setter Property="BorderThickness" Value="1.5"/>
+    </Style>
+
+    <!-- Картки, бейджі і типографіка -->
+    <Style Selector="Border.app-card">
+        <Setter Property="Background" Value="{StaticResource BgSurfaceBrush}"/>
+        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="Padding" Value="20"/>
+        <Setter Property="BorderBrush" Value="#F3E5E8"/>
+        <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+
+    <Style Selector="Border.list-item-card">
+        <Setter Property="Background" Value="#FFFDFC"/>
+        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="Padding" Value="14,12"/>
+        <Setter Property="BorderBrush" Value="#EFE7E4"/>
+        <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+    <Style Selector="Border.list-item-card:pointerover">
+        <Setter Property="Background" Value="{StaticResource BgAccentSoftBrush}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource BorderAccentBrush}"/>
+    </Style>
+
+    <Style Selector="Border.status-badge">
+        <Setter Property="Background" Value="{StaticResource BgSubtleBrush}"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Padding" Value="8,4"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
+    <Style Selector="TextBlock.page-title">
+        <Setter Property="FontSize" Value="22"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+    </Style>
+    <Style Selector="TextBlock.page-subtitle">
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}"/>
+        <Setter Property="Margin" Value="0,4,0,0"/>
+    </Style>
+    <Style Selector="TextBlock.field-label">
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+        <Setter Property="Margin" Value="0,0,0,6"/>
+    </Style>
+</Styles>

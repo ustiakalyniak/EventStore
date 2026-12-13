@@ -1,0 +1,54 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="EventStore.Avalonia.EditPlanItemWindow"
+        Title="Оптимізація та вибір альтернативи" Width="650" Height="520"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BgCanvasBrush}">
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="20">
+        <StackPanel Grid.Row="0" Spacing="6" Margin="0,0,0,12">
+            <TextBlock x:Name="TitleTxt" Classes="page-title"/>
+            <TextBlock Text="Оберіть оптимальний формат послуги для бюджету вашої події:"
+                       Classes="page-subtitle" Margin="0"/>
+            <TextBlock x:Name="ErrorTxt" Foreground="{StaticResource DangerBrush}" FontWeight="Bold" IsVisible="False"/>
+        </StackPanel>
+
+        <ListBox Grid.Row="1" x:Name="AlternativesList" Background="Transparent" BorderThickness="0">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Border Classes="list-item-card" Margin="0,0,0,10">
+                        <Grid ColumnDefinitions="*, Auto, Auto" VerticalAlignment="Center">
+                            <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                <TextBlock Text="{Binding Description}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" MaxWidth="320"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="15,0" HorizontalAlignment="Right" Spacing="3">
+                                <TextBlock Text="{Binding Price, StringFormat='{}{0:N0} грн'}"
+                                           FontWeight="Bold" FontSize="15" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Right"/>
+                                <Border Background="{Binding BadgeBg}" CornerRadius="4" Padding="6,2" HorizontalAlignment="Right">
+                                    <TextBlock Text="{Binding BadgeText}" FontSize="10" Foreground="{Binding BadgeFg}" FontWeight="Bold"/>
+                                </Border>
+                            </StackPanel>
+
+                            <Button Grid.Column="2"
+                                    Content="Обрати"
+                                    Classes="app-btn btn-primary"
+                                    MinWidth="90"
+                                    Height="34"
+                                    Click="OnSelectAlternativeClick"
+                                    DataContext="{Binding}"/>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <Button Grid.Row="2"
+                Content="Скасувати"
+                Classes="app-btn btn-secondary"
+                HorizontalAlignment="Center"
+                Margin="0,12,0,0"
+                Click="OnCancelClick"/>
+    </Grid>
+</Window>

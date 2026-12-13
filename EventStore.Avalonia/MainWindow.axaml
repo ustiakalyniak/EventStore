@@ -1,0 +1,190 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:EventStore.Avalonia.ViewModels"
+        x:Class="EventStore.Avalonia.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        x:Name="Root"
+        Title="EventStore — Планування подій"
+        Height="680"
+        Width="1240"
+        MinWidth="860"
+        MinHeight="540"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgCanvasBrush}">
+
+    <Grid RowDefinitions="Auto,*">
+        <!-- Верхня панель навігації -->
+        <Border Grid.Row="0"
+                Background="{StaticResource BgSurfaceBrush}"
+                BorderBrush="{StaticResource BorderSubtleBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="32,16">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="28" VerticalAlignment="Center">
+                    <TextBlock Text="EventStore"
+                               FontSize="20"
+                               FontWeight="Bold"
+                               Foreground="#5A2D2D"/>
+
+                    <Border BorderBrush="#5A2D2D" BorderThickness="0,0,0,2" Padding="0,0,0,4">
+                        <TextBlock Text="Мої події"
+                                   FontWeight="SemiBold"
+                                   Foreground="#5A2D2D"
+                                   FontSize="14"/>
+                    </Border>
+                </StackPanel>
+
+                <!-- Аватарка користувача -->
+                <Border Grid.Column="2"
+                        Width="36"
+                        Height="36"
+                        CornerRadius="18"
+                        Background="#F3E9E7">
+                    <TextBlock Text="УК"
+                               Foreground="{StaticResource PrimaryBrush}"
+                               FontWeight="Bold"
+                               FontSize="13"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"/>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Робоча область зі списком подій -->
+        <Grid Grid.Row="1" Margin="32,24" RowDefinitions="Auto,Auto,*,Auto">
+            <!-- Заголовок розділу -->
+            <StackPanel Grid.Row="0" Margin="0,0,0,18">
+                <TextBlock Text="Ваші заплановані події" Classes="page-title"/>
+                <TextBlock Text="Створюйте нові заходи, змінюйте параметри та контролюйте бюджет і підготовку" Classes="page-subtitle"/>
+            </StackPanel>
+
+            <!-- Кнопки керування -->
+            <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,16">
+                <Button Content="+ Створити подію"
+                        Classes="app-btn btn-primary"
+                        Margin="0,0,10,8"
+                        Command="{Binding CreateEventCommand}"/>
+
+                <Button Content="Редагувати обрану"
+                        Classes="app-btn btn-secondary"
+                        Margin="0,0,10,8"
+                        Command="{Binding EditEventCommand}"/>
+
+                <Button Content="Таймінг події"
+                        Classes="app-btn btn-secondary"
+                        Margin="0,0,10,8"
+                        Click="OnOpenTimelineClick"/>
+
+                <Button Content="Журнал змін"
+                        Classes="app-btn btn-secondary"
+                        Margin="0,0,10,8"
+                        Command="{Binding OpenChangeLogCommand}"
+                        CommandParameter="{Binding SelectedEvent}"/>
+
+                <Button Content="Вішліст"
+                        Classes="app-btn btn-secondary"
+                        Margin="0,0,10,8"
+                        Command="{Binding OpenGuestGiftsCommand}"
+                        CommandParameter="{Binding SelectedEvent}"/>
+
+                <Button Content="Видалити"
+                        Classes="app-btn btn-danger"
+                        Margin="0,0,10,8"
+                        Click="OnDeleteEventClick"/>
+
+                <Button Content="Оновити список"
+                        Classes="app-btn btn-secondary"
+                        Margin="0,0,0,8"
+                        Command="{Binding LoadEventsCommand}"/>
+            </WrapPanel>
+
+            <!-- Таблиця подій -->
+            <Border Grid.Row="2" Classes="app-card" Padding="16">
+                <DataGrid ItemsSource="{Binding Events}"
+                          SelectedItem="{Binding SelectedEvent}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          GridLinesVisibility="Horizontal"
+                          HeadersVisibility="Column">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="Назва події" Width="*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Name}"
+                                               FontWeight="Bold"
+                                               FontSize="14"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               VerticalAlignment="Center"
+                                               Margin="12,0"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTextColumn Header="Дата"
+                                            Binding="{Binding Date, StringFormat={}{0:dd.MM.yyyy}}"
+                                            Width="120"/>
+
+                        <DataGridTemplateColumn Header="Тип події" Width="140">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource BgAccentSoftBrush}"
+                                            BorderBrush="{StaticResource BorderAccentBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="6"
+                                            Padding="10,4"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Center"
+                                            Margin="8,0">
+                                        <TextBlock Text="{Binding EventType}"
+                                                   Foreground="#D97A88"
+                                                   FontWeight="SemiBold"
+                                                   FontSize="12"/>
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTemplateColumn Header="Готовність" Width="130">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border Classes="status-badge"
+                                            BorderBrush="#EBDCDF"
+                                            BorderThickness="1"
+                                            HorizontalAlignment="Left"
+                                            Margin="8,0">
+                                        <TextBlock Text="{Binding ProgressPercentage, StringFormat='{}{0}%'}"
+                                                   Foreground="#5A2D2D"
+                                                   FontWeight="Bold"
+                                                   FontSize="12"/>
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTemplateColumn Header="План" Width="145">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="План заходу →"
+                                            Classes="app-btn btn-secondary"
+                                            MinWidth="115"
+                                            Height="32"
+                                            Command="{Binding #Root.DataContext.OpenPlanCommand}"
+                                            CommandParameter="{Binding}"
+                                            VerticalAlignment="Center"
+                                            Margin="4,0"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <!-- Статус-рядок -->
+            <TextBlock Grid.Row="3"
+                       Text="{Binding StatusMessage}"
+                       Foreground="{StaticResource TextMutedBrush}"
+                       FontSize="12"
+                       Margin="4,10,0,0"/>
+        </Grid>
+    </Grid>
+</Window>

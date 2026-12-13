@@ -1,0 +1,176 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:EventStore.Avalonia.ViewModels"
+        x:Class="EventStore.Avalonia.EventPlanWindow"
+        x:DataType="vm:EventPlanViewModel"
+        Title="План та кошторис події — EventStore"
+        Width="800" Height="720"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BgCanvasBrush}">
+
+    <Grid RowDefinitions="Auto, Auto, *, Auto" Margin="20">
+        <!-- Верхня панель -->
+        <Border Grid.Row="0" Classes="app-card" Margin="0,0,0,14">
+            <StackPanel>
+                <Grid ColumnDefinitions="*, Auto">
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <TextBlock Text="{Binding CurrentEvent.Name}" Classes="page-title" VerticalAlignment="Center"/>
+                            <Border Classes="status-badge" Background="{StaticResource BgAccentSoftBrush}" BorderBrush="{StaticResource BorderAccentBrush}" BorderThickness="1">
+                                <TextBlock Text="{Binding CurrentEvent.EventType}" FontSize="12" Foreground="#D97A88" FontWeight="SemiBold"/>
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Text="{Binding CurrentEvent.Date, StringFormat='Дата проведення: {0:dd.MM.yyyy}'}" FontSize="13" Foreground="{StaticResource TextMutedBrush}" Margin="0,5,0,0"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <TextBlock Text="Загальний бюджет" FontSize="12" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Right"/>
+                        <TextBlock Text="{Binding CurrentEvent.Budget, StringFormat='{}{0:N0} грн'}" FontSize="20" FontWeight="Bold" Foreground="#D97A88" HorizontalAlignment="Right"/>
+                    </StackPanel>
+                </Grid>
+
+                <Border Height="1" Background="{StaticResource BorderSubtleBrush}" Margin="0,15"/>
+
+                <Border Background="{StaticResource BgDangerSoftBrush}" BorderBrush="#F5C6CB" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,12" IsVisible="{Binding IsBudgetExceeded}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="⚠️" FontSize="14" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding BudgetWarningText}" FontSize="12" FontWeight="Bold" Foreground="#C9302C" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+
+                <StackPanel>
+                    <Grid ColumnDefinitions="*, Auto" Margin="0,0,0,8">
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="5">
+                            <TextBlock Text="Готовність заходу:" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock Text="{Binding ProgressPercentage, StringFormat='{}{0}%'}" FontSize="13" FontWeight="Bold" Foreground="#D97A88"/>
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Text="{Binding TotalAllocatedBudget, StringFormat='Розподілено: {0:N0} грн'}" FontSize="13" Foreground="{StaticResource TextMutedBrush}"/>
+                    </Grid>
+                    <ProgressBar Minimum="0" Maximum="100" Value="{Binding ProgressPercentage}" Height="8" Foreground="#D97A88" Background="#F5F5F5" CornerRadius="4"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Панель фільтрації та сортування -->
+        <Border Grid.Row="1" Classes="app-card" CornerRadius="10" Padding="15,10" Margin="0,0,0,12">
+            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" Margin="0,0,20,4">
+                    <TextBlock Text="Фільтр:" Classes="field-label" Margin="0" VerticalAlignment="Center"/>
+                    <ComboBox Classes="app-combo" SelectedIndex="{Binding SelectedFilterIndex}" Width="190" Height="34">
+                        <ComboBoxItem>Усі</ComboBoxItem>
+                        <ComboBoxItem>Не розпочато</ComboBoxItem>
+                        <ComboBoxItem>В процесі</ComboBoxItem>
+                        <ComboBoxItem>Виконано</ComboBoxItem>
+                    </ComboBox>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" Margin="0,0,0,4">
+                    <TextBlock Text="Сортування:" Classes="field-label" Margin="0" VerticalAlignment="Center"/>
+                    <ComboBox Classes="app-combo" SelectedIndex="{Binding SelectedSortIndex}" Width="190" Height="34">
+                        <ComboBoxItem>За замовчуванням</ComboBoxItem>
+                        <ComboBoxItem>Від дорогих до дешевих</ComboBoxItem>
+                        <ComboBoxItem>Від дешевих до дорогих</ComboBoxItem>
+                        <ComboBoxItem>За назвою</ComboBoxItem>
+                    </ComboBox>
+                </StackPanel>
+            </WrapPanel>
+        </Border>
+
+        <!-- Список завдань -->
+        <Border Grid.Row="2" Classes="app-card" Padding="15,8">
+            <ScrollViewer>
+                <ItemsControl ItemsSource="{Binding PlanItems}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Classes="list-item-card" Margin="0,4">
+                                <Grid ColumnDefinitions="140, *, Auto" VerticalAlignment="Center">
+                                    <Button Grid.Column="0"
+                                            Classes="app-btn btn-secondary"
+                                            Command="{Binding ToggleStatusCommand}"
+                                            Background="{Binding StatusBgColor}"
+                                            Width="130"
+                                            MinWidth="130"
+                                            Height="32">
+                                        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                                            <TextBlock Text="{Binding StatusIcon}" Foreground="{Binding StatusColor}" FontSize="11" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusColor}" FontWeight="SemiBold" FontSize="11" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0" Spacing="3">
+                                        <TextBlock Text="{Binding Model.Title}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding Model.Category}" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+
+                                        <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                            <Button Content="{Binding VendorButtonText}"
+                                                    Classes="app-btn btn-secondary"
+                                                    Command="{Binding OpenVendorSelectionCommand}"
+                                                    Background="{Binding VendorButtonBg}"
+                                                    Foreground="{Binding VendorButtonFg}"
+                                                    FontSize="11"
+                                                    Height="28"
+                                                    MinWidth="80"
+                                                    Padding="8,2"
+                                                    IsVisible="{Binding CanHaveVendor}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                    <TextBlock Grid.Column="2"
+                                               Text="{Binding Model.Cost, StringFormat='{}{0:N0} грн'}"
+                                               FontSize="14"
+                                               FontWeight="Bold"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               VerticalAlignment="Center"
+                                               HorizontalAlignment="Right"
+                                               Margin="12,0,4,0"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+
+        <!-- Нижня панель -->
+        <Grid Grid.Row="3" ColumnDefinitions="*, Auto" Margin="0,14,0,0">
+            <StackPanel Grid.Column="0" Spacing="10" VerticalAlignment="Top">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Text="💡" FontSize="13" Foreground="{StaticResource TextMutedBrush}"/>
+                    <TextBlock Text="Клікніть на статус завдання, щоб перемикнути стан" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                </StackPanel>
+
+                <WrapPanel Orientation="Horizontal">
+                    <Button Command="{Binding OpenFinanceCommand}"
+                            Classes="app-btn btn-success"
+                            Height="36"
+                            Margin="0,0,8,6"
+                            Content="Фінанси та Бюджет 💰"/>
+
+                    <Button Command="{Binding OpenGuestListCommand}"
+                            Classes="app-btn btn-secondary"
+                            Height="36"
+                            Margin="0,0,8,6"
+                            Content="Список гостей"/>
+
+                    <Button Content="Розсадка 🪑"
+                            Classes="app-btn btn-secondary"
+                            Height="36"
+                            Margin="0,0,8,6"
+                            Click="OnOpenSeatingClick"/>
+
+                    <Button Content="Запрошення 💌"
+                            Classes="app-btn btn-secondary"
+                            Height="36"
+                            Margin="0,0,0,6"
+                            Click="OnOpenInvitationClick"/>
+                </WrapPanel>
+            </StackPanel>
+
+            <Button Grid.Column="1"
+                    Command="{Binding CloseCommand}"
+                    Classes="app-btn btn-primary"
+                    Height="36"
+                    Content="Закрити"/>
+        </Grid>
+    </Grid>
+</Window>
