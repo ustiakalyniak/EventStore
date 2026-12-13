@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -45,6 +46,16 @@ public partial class FinanceWindow : Window
         this.Loaded += this.FinanceWindow_Loaded;
     }
 
+    private static bool TryParseAmount(string? rawText, out decimal amount)
+    {
+        string normalized = (rawText ?? string.Empty).Trim().Replace(',', '.');
+        return decimal.TryParse(
+            normalized,
+            NumberStyles.Number,
+            CultureInfo.InvariantCulture,
+            out amount);
+    }
+
     private async void FinanceWindow_Loaded(object? sender, EventArgs e)
     {
         await this.LoadFinancialDataAsync();
@@ -85,9 +96,13 @@ public partial class FinanceWindow : Window
             }
         }
 
-        var transactions = await this.repository.GetTransactionsByEventIdAsync(this.eventId);
+        // UC 21: Завантаження історії платежів з індикацією перевищення вартості пункту плану
+        var historyResult = await this.eventService.GetTransactionsWithPlanStatusAsync(this.eventId);
         this.lstTransactions.ItemsSource = null;
-        this.lstTransactions.ItemsSource = transactions;
+        if (historyResult.IsSuccess && historyResult.Data != null)
+        {
+            this.lstTransactions.ItemsSource = historyResult.Data;
+        }
     }
 
     private async Task LoadPlanItemsAsync()
@@ -101,7 +116,7 @@ public partial class FinanceWindow : Window
         this.txtErrorMessage.IsVisible = false;
 
         // Зчитуємо ID обраного завдання через SelectedValue з ComboBox
-        if (this.cmbPlanItems.SelectedValue is not int planItemId || !decimal.TryParse(this.txtAmount.Text, out decimal amount))
+        if (this.cmbPlanItems.SelectedValue is not int planItemId || !TryParseAmount(this.txtAmount.Text, out decimal amount))
         {
             this.txtErrorMessage.Text = "Помилка: оберіть завдання зі списку та введіть коректну суму.";
             this.txtErrorMessage.IsVisible = true;
@@ -170,20 +185,26 @@ public partial class FinanceWindow : Window
     {
         if (sender is Button { DataContext: ExpenseTransaction transaction })
         {
-            var result = await this.eventService.DeleteTransactionAsync(transaction.Id);
-            if (result.IsSuccess)
-            {
-                if (this.editingTransactionId == transaction.Id)
-                {
-                    this.CancelEditMode();
-                }
+            var confirmWindow = new ConfirmWindow("Ви дійсно хочете видалити цей платіж?");
+            var result = await confirmWindow.ShowDialog<bool>(this);
 
-                await this.LoadFinancialDataAsync();
-            }
-            else
+            if (result)
             {
-                this.txtErrorMessage.Text = $"Помилка видалення: {result.ErrorMessage}";
-                this.txtErrorMessage.IsVisible = true;
+                var deleteResult = await this.eventService.DeleteTransactionAsync(transaction.Id);
+                if (deleteResult.IsSuccess)
+                {
+                    if (this.editingTransactionId == transaction.Id)
+                    {
+                        this.CancelEditMode();
+                    }
+
+                    await this.LoadFinancialDataAsync();
+                }
+                else
+                {
+                    this.txtErrorMessage.Text = $"Помилка видалення: {deleteResult.ErrorMessage}";
+                    this.txtErrorMessage.IsVisible = true;
+                }
             }
         }
     }

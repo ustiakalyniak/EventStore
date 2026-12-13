@@ -44,30 +44,16 @@ public partial class EventPlanWindow : Window
     }
 
     /// <summary>
-    /// Відкриває вікно фінансів незалежно (через Show()), щоб вікно плану не закривалося разом із ним.
-    /// </summary>
-    /// <param name="eventId">ID поточної події.</param>
-    public void OpenFinanceWindow(int eventId)
-    {
-        // Примітка: FinanceWindow можна викликати з передачею необхідних сервісів
-    }
-
-    /// <summary>
-    /// Обробник натискання кнопки призначення підрядника.
+    /// Обробник натискання кнопки відкриття вікна розсадки гостей.
     /// </summary>
     /// <param name="sender">The source of the event.</param>
     /// <param name="e">The event arguments.</param>
-    private async void OnAssignVendorClick(object? sender, RoutedEventArgs e)
+    private async void OnOpenSeatingClick(object? sender, RoutedEventArgs e)
     {
-        if (sender is Button { DataContext: PlanItem item } && this.DataContext is EventPlanViewModel vm)
+        if (this.DataContext is EventPlanViewModel vm && vm.CurrentEvent != null)
         {
-            var vendorWindow = new VendorSelectionWindow(this.eventService, vm.CurrentEvent.Id, item.Id);
-            var isAssigned = await vendorWindow.ShowDialog<bool>(this);
-
-            if (isAssigned)
-            {
-                await vm.InitializeAsync();
-            }
+            var seatingWindow = new SeatingWindow(this.eventService, vm.CurrentEvent.Id);
+            await seatingWindow.ShowDialog(this);
         }
     }
 

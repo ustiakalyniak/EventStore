@@ -158,6 +158,53 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     /// <summary>
+    /// Opens the change log and revision requests window for the specified event (UC 23).
+    /// </summary>
+    /// <param name="eventItem">The event entity whose change log should be displayed.</param>
+    /// <returns>A task representing the asynchronous operation.</returns>
+    [RelayCommand]
+    private async Task OpenChangeLogAsync(Event? eventItem)
+    {
+        var targetEvent = eventItem ?? this.SelectedEvent;
+        if (targetEvent is null)
+        {
+            return;
+        }
+
+        var changeLogVm = new ChangeLogViewModel(targetEvent.Id, targetEvent.Name);
+        var changeLogWindow = new ChangeLogWindow(changeLogVm);
+
+        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop && desktop.MainWindow is not null)
+        {
+            await changeLogWindow.ShowDialog(desktop.MainWindow);
+        }
+    }
+
+    /// <summary>
+    /// Opens the event wish list window with existing guests for the specified event (UC 24).
+    /// </summary>
+    /// <param name="eventItem">The event entity whose wish list should be displayed.</param>
+    /// <returns>A task representing the asynchronous operation.</returns>
+    [RelayCommand]
+    private async Task OpenGuestGiftsAsync(Event? eventItem)
+    {
+        var targetEvent = eventItem ?? this.SelectedEvent;
+        if (targetEvent is null)
+        {
+            return;
+        }
+
+        var giftsVm = new GuestGiftsViewModel(targetEvent.Id, targetEvent.Name, this.repository);
+        await giftsVm.LoadEventGuestsAsync();
+        var giftsWindow = new GuestGiftsWindow(giftsVm);
+
+        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop && desktop.MainWindow is not null)
+        {
+            await giftsWindow.ShowDialog(desktop.MainWindow);
+        }
+    }
+
+    /// <summary>
     /// Deletes the currently selected event from the database.
     /// </summary>
     /// <returns>A task representing the asynchronous operation.</returns>

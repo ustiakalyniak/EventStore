@@ -94,6 +94,28 @@ public interface IEventRepository
     /// </summary>
     Task<bool> DeleteGuestAsync(int guestId, CancellationToken cancellationToken = default);
 
+    // ================= СТОЛИ ТА РОЗСАДКА (Seating Tables) =================
+
+    /// <summary>
+    /// Отримує список усіх столів для конкретної події.
+    /// </summary>
+    Task<List<SeatingTable>> GetTablesByEventIdAsync(int eventId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Додає новий стіл до бази даних.
+    /// </summary>
+    Task<int> AddTableAsync(SeatingTable table, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Видаляє стіл за його ідентифікатором.
+    /// </summary>
+    Task<bool> DeleteTableAsync(int tableId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Призначає або знімає гостя зі столу (tableId може бути null).
+    /// </summary>
+    Task<bool> AssignGuestToTableAsync(int guestId, int? tableId, CancellationToken cancellationToken = default);
+
     // ================= ФІНАНСИ (Expense Transactions) =================
 
     /// <summary>

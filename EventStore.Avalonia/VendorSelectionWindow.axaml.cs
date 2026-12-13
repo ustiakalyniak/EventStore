@@ -141,11 +141,10 @@ public partial class VendorSelectionWindow : Window
         if (sender is Button btn && btn.DataContext is Vendor vendor)
         {
             bool isCurrentlyAssigned = this.currentVendorId.HasValue && this.currentVendorId.Value == vendor.Id;
+            this.txtErrorMessage.IsVisible = false;
 
             try
             {
-                // Якщо вже призначено — передаємо null для скасування, інакше ID вендора.
-                // Зверніть увагу на сигнатуру сервісу: AssignVendorToPlanItemAsync(int planItemId, int? vendorId, ...)
                 int? vendorIdToPass = isCurrentlyAssigned ? (int?)null : vendor.Id;
 
                 var result = await this.eventService.AssignVendorToPlanItemAsync(

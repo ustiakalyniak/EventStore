@@ -121,9 +121,14 @@ namespace EventStore.DAL.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<int?>("TableId")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("EventId");
+
+                    b.HasIndex("TableId");
 
                     b.ToTable("Guests");
                 });
@@ -200,6 +205,32 @@ namespace EventStore.DAL.Migrations
                     b.HasIndex("VendorId");
 
                     b.ToTable("PlanItems");
+                });
+
+            modelBuilder.Entity("EventStore.DAL.Models.SeatingTable", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Capacity")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("EventId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EventId");
+
+                    b.ToTable("SeatingTables");
                 });
 
             modelBuilder.Entity("EventStore.DAL.Models.ServiceAlternative", b =>
@@ -285,7 +316,14 @@ namespace EventStore.DAL.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("EventStore.DAL.Models.SeatingTable", "SeatingTable")
+                        .WithMany("Guests")
+                        .HasForeignKey("TableId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("Event");
+
+                    b.Navigation("SeatingTable");
                 });
 
             modelBuilder.Entity("EventStore.DAL.Models.Invitation", b =>
@@ -317,11 +355,27 @@ namespace EventStore.DAL.Migrations
                     b.Navigation("Event");
                 });
 
+            modelBuilder.Entity("EventStore.DAL.Models.SeatingTable", b =>
+                {
+                    b.HasOne("EventStore.DAL.Models.Event", "Event")
+                        .WithMany()
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Event");
+                });
+
             modelBuilder.Entity("EventStore.DAL.Models.Event", b =>
                 {
                     b.Navigation("Guests");
 
                     b.Navigation("PlanItems");
+                });
+
+            modelBuilder.Entity("EventStore.DAL.Models.SeatingTable", b =>
+                {
+                    b.Navigation("Guests");
                 });
 
             modelBuilder.Entity("EventStore.DAL.Models.Vendor", b =>

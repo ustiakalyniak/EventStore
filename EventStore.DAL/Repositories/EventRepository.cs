@@ -214,6 +214,72 @@ public class EventRepository : IEventRepository
         return true;
     }
 
+    // ================= СТОЛИ ТА РОЗСАДКА (Seating Tables) =================
+
+    /// <summary>
+    /// Отримує список усіх столів для конкретної події разом із прикріпленими гостями без конфліктів трекера.
+    /// </summary>
+    public async Task<List<SeatingTable>> GetTablesByEventIdAsync(int eventId, CancellationToken cancellationToken = default)
+    {
+        return await this.context.SeatingTables
+            .Where(t => t.EventId == eventId)
+            .Include(t => t.Guests)
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Додає новий стіл до бази даних.
+    /// </summary>
+    public async Task<int> AddTableAsync(SeatingTable table, CancellationToken cancellationToken = default)
+    {
+        await this.context.SeatingTables.AddAsync(table, cancellationToken);
+        await this.context.SaveChangesAsync(cancellationToken);
+        return table.Id;
+    }
+
+    /// <summary>
+    /// Видаляє стіл за його ідентифікатором.
+    /// </summary>
+    public async Task<bool> DeleteTableAsync(int tableId, CancellationToken cancellationToken = default)
+    {
+        var table = await this.context.SeatingTables.FindAsync(new object[] { tableId }, cancellationToken);
+        if (table is null)
+        {
+            return false;
+        }
+
+        var guestsAtTable = await this.context.Guests
+            .Where(g => g.TableId == tableId)
+            .ToListAsync(cancellationToken);
+
+        foreach (var guest in guestsAtTable)
+        {
+            guest.TableId = null;
+        }
+
+        this.context.SeatingTables.Remove(table);
+        await this.context.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
+    /// <summary>
+    /// Призначає або знімає гостя зі столу без конфліктів трекера.
+    /// </summary>
+    public async Task<bool> AssignGuestToTableAsync(int guestId, int? tableId, CancellationToken cancellationToken = default)
+    {
+        var guest = await this.context.Guests.FindAsync(new object[] { guestId }, cancellationToken);
+        if (guest is null)
+        {
+            return false;
+        }
+
+        guest.TableId = tableId;
+        this.context.Entry(guest).State = EntityState.Modified;
+        await this.context.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
     // ================= ФІНАНСИ (Expense Transactions) =================
 
     /// <summary>

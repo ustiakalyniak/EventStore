@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
@@ -17,6 +18,7 @@ public partial class EventPlanViewModel : ViewModelBase
 {
     private readonly EventService eventService;
     private readonly IEventRepository repository;
+    private List<PlanItem> allPlanItems = new ();
 
     [ObservableProperty]
     private Event currentEvent;
@@ -42,7 +44,9 @@ public partial class EventPlanViewModel : ViewModelBase
     [ObservableProperty]
     private string statusMessage = string.Empty;
 
-    // Властивості для оптимізації та попередження про перевищення бюджету
+    private int selectedFilterIndex = 0;
+    private int selectedSortIndex = 0;
+
     [ObservableProperty]
     private bool isBudgetExceeded;
 
@@ -67,6 +71,36 @@ public partial class EventPlanViewModel : ViewModelBase
     /// Occurs when window closure is requested.
     /// </summary>
     public event EventHandler? RequestClose;
+
+    /// <summary>
+    /// Gets or sets the selected filter index for task status.
+    /// </summary>
+    public int SelectedFilterIndex
+    {
+        get => this.selectedFilterIndex;
+        set
+        {
+            if (this.SetProperty(ref this.selectedFilterIndex, value))
+            {
+                this.ApplyFilterAndSort();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the selected sorting index option.
+    /// </summary>
+    public int SelectedSortIndex
+    {
+        get => this.selectedSortIndex;
+        set
+        {
+            if (this.SetProperty(ref this.selectedSortIndex, value))
+            {
+                this.ApplyFilterAndSort();
+            }
+        }
+    }
 
     /// <summary>
     /// Відкриває вікно вибору підрядника для заданого пункту плану без закриття батьківського вікна.
@@ -135,12 +169,12 @@ public partial class EventPlanViewModel : ViewModelBase
 
             if (result.IsSuccess && result.Data != null)
             {
-                this.PlanItems = new ObservableCollection<PlanItemViewModel>(
-                    result.Data.Select(i => new PlanItemViewModel(i, this)));
+                this.allPlanItems = result.Data.ToList();
+                this.ApplyFilterAndSort();
 
                 this.UpdateSummary();
                 this.CheckBudgetExceeded();
-                this.StatusMessage = $"Завантажено пунктів: {this.PlanItems.Count}";
+                this.StatusMessage = $"Завантажено пунктів: {this.allPlanItems.Count}";
             }
             else
             {
@@ -163,7 +197,7 @@ public partial class EventPlanViewModel : ViewModelBase
             return;
         }
 
-        decimal totalAllocated = this.TotalAllocatedBudget;
+        decimal totalAllocated = this.allPlanItems.Sum(i => i.Cost);
 
         if (totalAllocated > this.CurrentEvent.Budget)
         {
@@ -259,11 +293,49 @@ public partial class EventPlanViewModel : ViewModelBase
     }
 
     /// <summary>
+    /// Застосовує фільтрацію за статусом та сортування до списку пунктів плану.
+    /// </summary>
+    private void ApplyFilterAndSort()
+    {
+        var query = this.allPlanItems.AsEnumerable();
+
+        // 1. Фільтрація за індексом статусу
+        query = this.selectedFilterIndex switch
+        {
+            1 => query.Where(p =>
+                string.Equals(p.Status, "NotStarted", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(p.Status, "Не розпочато", StringComparison.OrdinalIgnoreCase)),
+
+            2 => query.Where(p =>
+                string.Equals(p.Status, "InProgress", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(p.Status, "В процесі", StringComparison.OrdinalIgnoreCase)),
+
+            3 => query.Where(p =>
+                string.Equals(p.Status, "Completed", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(p.Status, "Виконано", StringComparison.OrdinalIgnoreCase)),
+
+            _ => query // 0 - Усі
+        };
+
+        // 2. Сортування за індексом
+        query = this.selectedSortIndex switch
+        {
+            1 => query.OrderByDescending(p => p.Cost),
+            2 => query.OrderBy(p => p.Cost),
+            3 => query.OrderBy(p => p.Title),
+            _ => query // 0 - За замовчуванням
+        };
+
+        this.PlanItems = new ObservableCollection<PlanItemViewModel>(
+            query.Select(i => new PlanItemViewModel(i, this)));
+    }
+
+    /// <summary>
     /// Updates total budget and progress metrics.
     /// </summary>
     private void UpdateSummary()
     {
-        this.TotalAllocatedBudget = this.PlanItems.Sum(i => i.Model.Cost);
+        this.TotalAllocatedBudget = this.allPlanItems.Sum(i => i.Cost);
         this.ProgressPercentage = this.CurrentEvent.ProgressPercentage;
         this.CheckBudgetExceeded();
     }

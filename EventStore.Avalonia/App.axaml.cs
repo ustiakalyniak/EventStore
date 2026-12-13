@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
@@ -33,6 +34,9 @@ public partial class App : Application
     /// </summary>
     public override void OnFrameworkInitializationCompleted()
     {
+        AppDomain.CurrentDomain.UnhandledException += this.OnUnhandledException;
+        TaskScheduler.UnobservedTaskException += this.OnUnobservedTaskException;
+
         Log.Logger = new LoggerConfiguration()
             .MinimumLevel.Information()
             .Enrich.WithProperty("Application", "EventStore")
@@ -52,7 +56,7 @@ public partial class App : Application
         services.AddDbContext<EventStoreDbContext>(options =>
             options.UseNpgsql(connectionString));
 
-        // ОСЬ ГОЛОВНЕ ВИПРАВЛЕННЯ: Реєструємо IEventRepository
+        // Реєструємо IEventRepository
         services.AddScoped<IEventRepository, EventRepository>();
 
         services.AddScoped<EventService>();
@@ -77,5 +81,18 @@ public partial class App : Application
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private void OnUnhandledException(object sender, UnhandledExceptionEventArgs e)
+    {
+        Console.WriteLine("=== UNHANDLED EXCEPTION ===");
+        Console.WriteLine(e.ExceptionObject?.ToString());
+    }
+
+    private void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
+    {
+        Console.WriteLine("=== UNOBSERVED TASK EXCEPTION ===");
+        Console.WriteLine(e.Exception.ToString());
+        e.SetObserved();
     }
 }

@@ -4,78 +4,63 @@
         Title="Створення та редагування запрошення — EventStore"
         Width="700" Height="600"
         WindowStartupLocation="CenterOwner"
-        Background="#FCF6F6">
+        Background="{StaticResource BgCanvasBrush}">
 
     <Grid RowDefinitions="Auto, *, Auto" Margin="20">
-        
+
         <!-- Верхня панель заголовка -->
         <StackPanel Grid.Row="0" Margin="0,0,0,15">
-            <TextBlock Text="💌 Запрошення на подію" FontSize="22" FontWeight="Bold" Foreground="#333333"/>
-            <TextBlock Text="Налаштуйте стиль та персоналізуйте текст запрошення для ваших гостей" FontSize="13" Foreground="#999999" Margin="0,3,0,0"/>
+            <TextBlock Text="💌 Запрошення на подію" Classes="page-title"/>
+            <TextBlock Text="Налаштуйте стиль та персоналізуйте текст запрошення для ваших гостей" Classes="page-subtitle"/>
         </StackPanel>
 
-        <!-- Центральна частина: вибір шаблону та редагування тексту -->
+        <!-- Центральна частина -->
         <Grid Grid.Row="1" ColumnDefinitions="210, 15, *">
-            
-            <!-- Ліва колонка: Вибір шаблону -->
-            <Border Grid.Column="0" Background="White" CornerRadius="12" Padding="15" BoxShadow="0 4 10 0 #05000000">
+            <Border Grid.Column="0" Classes="app-card" Padding="15">
                 <StackPanel Spacing="10">
-                    <TextBlock Text="Стиль шаблону:" FontWeight="Bold" FontSize="14" Foreground="#444444"/>
-                    
-                    <RadioButton Name="ClassicRadio" Content="Класичний" IsChecked="True" Checked="OnTemplateChanged" Foreground="#333333"/>
-                    <RadioButton Name="ModernRadio" Content="Сучасний" Checked="OnTemplateChanged" Foreground="#333333"/>
-                    <RadioButton Name="MinimalismRadio" Content="Мінімалізм" Checked="OnTemplateChanged" Foreground="#333333"/>
+                    <TextBlock Text="Стиль шаблону:" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}"/>
 
-                    <Border Height="1" Background="#F0F0F0" Margin="0,10"/>
+                    <RadioButton Name="ClassicRadio" Content="Класичний" IsChecked="True" Checked="OnTemplateChanged" Foreground="{StaticResource TextPrimaryBrush}"/>
+                    <RadioButton Name="ModernRadio" Content="Сучасний" Checked="OnTemplateChanged" Foreground="{StaticResource TextPrimaryBrush}"/>
+                    <RadioButton Name="MinimalismRadio" Content="Мінімалізм" Checked="OnTemplateChanged" Foreground="{StaticResource TextPrimaryBrush}"/>
 
-                    <TextBlock Text="💡 Порада:" FontWeight="Bold" FontSize="12" Foreground="#888888"/>
-                    <TextBlock Text="Шаблон автоматично адаптує стиль оформлення та текст відповідно до деталей вашої події." FontSize="11" Foreground="#999999" TextWrapping="Wrap"/>
+                    <Border Height="1" Background="{StaticResource BorderSubtleBrush}" Margin="0,10"/>
+
+                    <TextBlock Text="💡 Порада:" FontWeight="Bold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <TextBlock Text="Шаблон автоматично адаптує стиль оформлення та текст відповідно до деталей вашої події." FontSize="11" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap"/>
                 </StackPanel>
             </Border>
 
-            <!-- Права колонка: Попередній перегляд та Редагування тексту -->
-            <Border Grid.Column="2" Background="White" CornerRadius="12" Padding="15" BoxShadow="0 4 10 0 #05000000">
+            <Border Grid.Column="2" Classes="app-card" Padding="15">
                 <Grid RowDefinitions="Auto, *, Auto">
-                    <TextBlock Grid.Row="0" Text="Текст запрошення (Редагується):" FontWeight="Bold" FontSize="14" Foreground="#444444" Margin="0,0,0,8"/>
-                    
-                    <TextBox Grid.Row="1" 
-                             Name="InvitationTextEditor" 
-                             AcceptsReturn="True" 
-                             TextWrapping="Wrap" 
-                             FontSize="13" 
-                             Background="#FAFAFA"
-                             BorderBrush="#E0E0E0"
-                             CornerRadius="8"
-                             Padding="10"/>
+                    <TextBlock Grid.Row="0" Text="Текст запрошення (Редагується):" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
 
-                    <TextBlock Grid.Row="2" Name="StatusMsg" Text="" FontSize="11" Foreground="#2E7D32" Margin="0,8,0,0" IsVisible="False"/>
+                    <TextBox Grid.Row="1"
+                             Classes="app-input"
+                             Name="InvitationTextEditor"
+                             AcceptsReturn="True"
+                             TextWrapping="Wrap"
+                             FontSize="13"
+                             VerticalContentAlignment="Top"
+                             Height="NaN"/>
+
+                    <TextBlock Grid.Row="2" Name="StatusMsg" Text="" FontSize="11" Foreground="{StaticResource SuccessBrush}" Margin="0,8,0,0" IsVisible="False"/>
                 </Grid>
             </Border>
         </Grid>
 
         <!-- Нижня панель кнопок -->
         <Grid Grid.Row="2" ColumnDefinitions="*, Auto" Margin="0,15,0,0">
-            <Button Grid.Column="0" 
-                    Content="Скасувати" 
+            <Button Grid.Column="0"
+                    Content="Скасувати"
+                    Classes="app-btn btn-secondary"
                     Click="OnCancelClick"
-                    Background="#E0E0E0"
-                    Foreground="#333333"
-                    FontWeight="SemiBold"
-                    CornerRadius="8"
-                    Padding="20,8"
-                    HorizontalAlignment="Left"
-                    Cursor="Hand"/>
+                    HorizontalAlignment="Left"/>
 
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
-                <Button Content="Зберегти зміни" 
-                        Click="OnSaveClick"
-                        Background="#6E9E75"
-                        Foreground="White"
-                        FontWeight="Bold"
-                        CornerRadius="8"
-                        Padding="20,8"
-                        Cursor="Hand"/>
-            </StackPanel>
+            <Button Grid.Column="1"
+                    Content="Зберегти зміни"
+                    Classes="app-btn btn-success"
+                    Click="OnSaveClick"/>
         </Grid>
     </Grid>
 </Window>

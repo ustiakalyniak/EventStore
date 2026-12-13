@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\EventStore.BLL\EventStore.BLL.csproj" />
+    <ProjectReference Include="..\EventStore.Avalonia\EventStore.Avalonia.csproj" />
   </ItemGroup>
 
 </Project>

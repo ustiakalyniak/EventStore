@@ -26,4 +26,15 @@ public class Guest
     public int EventId { get; set; }
 
     public Event? Event { get; set; }
+
+    /// <summary>
+    /// ID столу, за яким сидить гість (може бути null, якщо ще не розсаджений).
+    /// </summary>
+    [ForeignKey(nameof(SeatingTable))]
+    public int? TableId { get; set; }
+
+    /// <summary>
+    /// Навігаційна властивість на стіл розсадки.
+    /// </summary>
+    public SeatingTable? SeatingTable { get; set; }
 }

@@ -33,6 +33,11 @@ public class EventStoreDbContext : DbContext
     public DbSet<Guest> Guests => this.Set<Guest>();
 
     /// <summary>
+    /// Gets the seating tables associated with events.
+    /// </summary>
+    public DbSet<SeatingTable> SeatingTables => this.Set<SeatingTable>();
+
+    /// <summary>
     /// Gets the expense transactions associated with plan items.
     /// </summary>
     public DbSet<ExpenseTransaction> ExpenseTransactions => this.Set<ExpenseTransaction>();
@@ -71,6 +76,20 @@ public class EventStoreDbContext : DbContext
             .HasForeignKey(g => g.EventId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        // Налаштування зв'язку 1:N між подією та столами розсадки
+        modelBuilder.Entity<SeatingTable>()
+            .HasOne(t => t.Event)
+            .WithMany()
+            .HasForeignKey(t => t.EventId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Налаштування зв'язку 1:N між столом та гостями
+        modelBuilder.Entity<Guest>()
+            .HasOne(g => g.SeatingTable)
+            .WithMany(t => t.Guests)
+            .HasForeignKey(g => g.TableId)
+            .OnDelete(DeleteBehavior.SetNull);
+
         // Налаштування зв'язку 1:N між пунктом плану та транзакціями
         modelBuilder.Entity<ExpenseTransaction>()
             .HasOne(t => t.PlanItem)
@@ -105,6 +124,13 @@ public class EventStoreDbContext : DbContext
         {
             entity.HasKey(e => e.Id);
             entity.Property(e => e.TemplateStyle).IsRequired().HasMaxLength(100);
+        });
+
+        // Налаштування сутності столу розсадки
+        modelBuilder.Entity<SeatingTable>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Name).IsRequired().HasMaxLength(100);
         });
     }
 }
