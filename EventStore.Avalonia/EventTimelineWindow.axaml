@@ -14,28 +14,13 @@
     <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="28,22">
         <!-- Заголовок -->
         <Border Grid.Row="0" Classes="app-card" Padding="20,16" Margin="0,0,0,14">
-            <Grid ColumnDefinitions="*,Auto">
-                <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
-                    <TextBlock Text="Таймінг та розклад дня події" Classes="page-title"/>
-                    <TextBlock Text="{Binding EventTitle}"
-                               FontSize="13"
-                               FontWeight="SemiBold"
-                               Foreground="{StaticResource TextMutedBrush}"/>
-                </StackPanel>
-
-                <Border Grid.Column="1"
-                        Background="{StaticResource BgAccentSoftBrush}"
-                        BorderBrush="{StaticResource BorderAccentBrush}"
-                        BorderThickness="1"
-                        CornerRadius="10"
-                        Padding="14,7"
-                        VerticalAlignment="Center">
-                    <TextBlock Text="Run-of-Show"
-                               Foreground="#D97A88"
-                               FontWeight="Bold"
-                               FontSize="12"/>
-                </Border>
-            </Grid>
+            <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="Таймінг та розклад дня події" Classes="page-title"/>
+                <TextBlock Text="{Binding EventTitle}"
+                           FontSize="13"
+                           FontWeight="SemiBold"
+                           Foreground="{StaticResource TextMutedBrush}"/>
+            </StackPanel>
         </Border>
 
         <!-- Картка форми додавання етапу -->

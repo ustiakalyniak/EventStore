@@ -4,7 +4,7 @@
         x:Class="EventStore.Avalonia.GuestGiftsWindow"
         x:DataType="vm:GuestGiftsViewModel"
         x:Name="GuestGiftsRoot"
-        Title="Вішліст події"
+        Title="Список бажаних подарунків"
         Width="900"
         Height="660"
         WindowStartupLocation="CenterOwner"
@@ -13,28 +13,13 @@
     <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="28,22">
         <!-- Верхній заголовок -->
         <Border Grid.Row="0" Classes="app-card" Padding="20,16" Margin="0,0,0,14">
-            <Grid ColumnDefinitions="*,Auto">
-                <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
-                    <TextBlock Text="Вішліст події та розподіл між гостями" Classes="page-title"/>
-                    <TextBlock Text="{Binding EventTitle}"
-                               FontSize="13"
-                               FontWeight="SemiBold"
-                               Foreground="{StaticResource TextMutedBrush}"/>
-                </StackPanel>
-
-                <Border Grid.Column="1"
-                        Background="{StaticResource BgAccentSoftBrush}"
-                        BorderBrush="{StaticResource BorderAccentBrush}"
-                        BorderThickness="1"
-                        CornerRadius="10"
-                        Padding="14,7"
-                        VerticalAlignment="Center">
-                    <TextBlock Text="Wish List"
-                               Foreground="#D97A88"
-                               FontWeight="Bold"
-                               FontSize="12"/>
-                </Border>
-            </Grid>
+            <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="Список бажаних подарунків та розподіл між гостями" Classes="page-title"/>
+                <TextBlock Text="{Binding EventTitle}"
+                           FontSize="13"
+                           FontWeight="SemiBold"
+                           Foreground="{StaticResource TextMutedBrush}"/>
+            </StackPanel>
         </Border>
 
         <!-- Форма додавання бажання та вибору гостя -->
@@ -42,7 +27,7 @@
             <StackPanel Spacing="14">
                 <Grid ColumnDefinitions="*,140,240">
                     <StackPanel Grid.Column="0" Margin="0,0,12,0">
-                        <TextBlock Text="Бажаний подарунок (пункт вішлісту)" Classes="field-label"/>
+                        <TextBlock Text="Бажаний подарунок" Classes="field-label"/>
                         <TextBox Classes="app-input"
                                  Text="{Binding GiftTitle, Mode=TwoWay}"
                                  Watermark="Наприклад: Кавоварка або сертифікат у SPA"/>
@@ -90,14 +75,14 @@
                     </StackPanel>
 
                     <Button Grid.Column="2"
-                            Content="+ Додати у вішліст"
+                            Content="+ Додати подарунок"
                             Classes="app-btn btn-primary"
                             Command="{Binding AddGiftCommand}"/>
                 </Grid>
             </StackPanel>
         </Border>
 
-        <!-- Список позицій вішлісту -->
+        <!-- Список бажаних подарунків -->
         <Border Grid.Row="2" Classes="app-card" Padding="16">
             <Grid>
                 <Border Background="#FDF7F8"
@@ -109,7 +94,7 @@
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center">
                     <StackPanel Spacing="6" HorizontalAlignment="Center">
-                        <TextBlock Text="Вішліст цієї події поки порожній"
+                        <TextBlock Text="Список подарунків цієї події поки порожній"
                                    FontSize="15"
                                    FontWeight="Bold"
                                    Foreground="#5A2D2D"

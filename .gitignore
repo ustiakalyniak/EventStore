@@ -361,3 +361,6 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+EventStore-deploy.zip
+deploy_package/
+release-setup/

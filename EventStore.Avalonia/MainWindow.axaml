@@ -81,7 +81,7 @@
                         Command="{Binding OpenChangeLogCommand}"
                         CommandParameter="{Binding SelectedEvent}"/>
 
-                <Button Content="Вішліст"
+                <Button Content="Бажані подарунки"
                         Classes="app-btn btn-secondary"
                         Margin="0,0,10,8"
                         Command="{Binding OpenGuestGiftsCommand}"

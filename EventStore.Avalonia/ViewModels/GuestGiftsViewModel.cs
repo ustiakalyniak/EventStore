@@ -100,7 +100,7 @@ public partial class GuestGiftsViewModel : ObservableObject
     public bool HasNoInvitedGuests => this.AvailableGuests.Count <= 1;
 
     /// <summary>
-    /// Gets the summary statistics text for the event's wish list.
+    /// Gets the summary statistics text for the event's gift list.
     /// </summary>
     public string SummaryStatsText
     {
@@ -111,7 +111,7 @@ public partial class GuestGiftsViewModel : ObservableObject
             int giftedCount = this.allItems.Count(g => g.Status == "Подаровано");
             decimal totalSum = this.allItems.Sum(g => g.EstimatedCost);
             string formattedSum = totalSum.ToString("0.##", CultureInfo.InvariantCulture);
-            return $"У вішлісті: {totalCount}  |  Заброньовано: {reservedCount}  |  Подаровано: {giftedCount}  |  Сума: {formattedSum} грн";
+            return $"У списку: {totalCount}  |  Заброньовано: {reservedCount}  |  Подаровано: {giftedCount}  |  Сума: {formattedSum} грн";
         }
     }
 
@@ -161,7 +161,7 @@ public partial class GuestGiftsViewModel : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(this.GiftTitle))
         {
-            this.ValidationMessage = "Введіть назву бажаного подарунка у вішліст.";
+            this.ValidationMessage = "Введіть назву бажаного подарунка.";
             return;
         }
 
